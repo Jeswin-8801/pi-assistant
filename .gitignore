@@ -11,6 +11,7 @@ build/
 # Pi local runtime state, auth, and session transcripts
 .pi/sessions/
 .pi/auth.json
+.pi/models-store.json
 .pi/npm/
 .pi/git/
 

@@ -6,7 +6,8 @@
   "scripts": {
     "assistant": "pi",
     "check": "pi -p",
-    "seed-graph": "bash scripts/seed-graph.sh"
+    "seed-graph": "bash scripts/seed-graph.sh",
+    "sync-global": "bash scripts/sync-global.sh"
   },
   "keywords": [],
   "author": "",

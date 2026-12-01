@@ -30,6 +30,7 @@ pnpm seed-graph
 ## Local Extensions
 
 - `.pi/extensions/secret-redactor.ts` — Scans tool outputs and masks `API_KEY=`, `TOKEN=`, `PASSWORD=` strings before saving to session history
+- `.pi/extensions/yes-to-all.ts` — Registers `/yes-to-all` to enable the permission system's auto-approve and run tasks handsfree
 
 ## Getting Started
 
@@ -69,7 +70,7 @@ Edit `.pi/settings.json` to change the default provider/model, enabled tools, co
 {
   "defaultProvider": "openrouter",
   "defaultModel": "openrouter/free",
-  "tools": ["bash", "read"],
+  "defaultTools": ["bash", "read"],
   "enableSkillCommands": true,
   "compaction": {
     "enabled": true,
@@ -87,6 +88,53 @@ Edit `.pi/settings.json` to change the default provider/model, enabled tools, co
   ]
 }
 ```
+
+## Global install
+
+Apply this repo's template to Pi's global agent directory (`~/.pi/agent`, or
+`$PI_CODING_AGENT_DIR` if set):
+
+```bash
+pnpm sync-global
+# or
+bash scripts/sync-global.sh
+```
+
+The script:
+
+- Symlinks `skills/` and `prompts/` into the agent dir.
+- Symlinks each `.ts` file from `.pi/extensions/` into the agent dir's
+  `extensions/` (not the whole directory, so the permission system can keep its
+  own state under `extensions/pi-permission-system/`).
+- Symlinks `.pi/SYSTEM.md` and the repo `AGENTS.md`.
+- Merges `.pi/settings.json` into the agent dir's `settings.json`, preserving
+  global-only keys and unioning `packages`. An existing global
+  `defaultProvider`/`defaultModel` is kept unless `--force-template-model` is
+  passed.
+- Backs up any real file/dir it replaces to `<name>.bak.<timestamp>`.
+
+It never copies `auth.json`, sessions, npm/git caches, or DB files. Pass
+`--install` to also run `pi --agent-dir <dir> update --extensions`.
+
+## Handsfree mode
+
+The `yes-to-all` extension wraps the permission system's per-session
+auto-approve:
+
+| Command | Effect |
+|---------|--------|
+| `/yes-to-all` or `/yes-to-all on` | Enable auto-approve for this session |
+| `/yes-to-all off` | Disable auto-approve for this session |
+| `/yes-to-all status` | Show auto-approve status |
+| `/yes-to-all <task>` | Enable auto-approve, then submit `<task>` with an autonomy directive |
+
+For headless runs, launch Pi with the flag:
+
+```bash
+pi -p --auto-approve "task"
+```
+
+Auto-approve answers `ask` prompts; an explicit `deny` still blocks.
 
 ## Skills
 

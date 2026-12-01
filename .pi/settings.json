@@ -1,7 +1,7 @@
 {
   "defaultProvider": "openrouter",
   "defaultModel": "openrouter/free",
-  "tools": [
+  "defaultTools": [
     "bash",
     "read"
   ],
