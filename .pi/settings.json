@@ -1,11 +1,23 @@
 {
   "defaultProvider": "openrouter",
   "defaultModel": "openrouter/free",
-  "tools": ["bash", "read"],
+  "tools": [
+    "bash",
+    "read"
+  ],
   "enableSkillCommands": true,
   "compaction": {
     "enabled": true,
     "reserveTokens": 2000,
     "keepRecentTokens": 3000
-  }
+  },
+  "packages": [
+    "npm:pi-ultra-compact",
+    "npm:cc-safety-net",
+    "npm:@gotgenes/pi-permission-system",
+    "npm:pi-context-tools",
+    "npm:pi-web-access",
+    "git:github.com/Jabbslad/pi-mempalace",
+    "npm:pi-subagents-lite"
+  ]
 }

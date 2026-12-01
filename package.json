@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "assistant": "pi",
-    "check": "pi -p"
+    "check": "pi -p",
+    "seed-graph": "bash scripts/seed-graph.sh"
   },
   "keywords": [],
   "author": "",

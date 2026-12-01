@@ -1,6 +1,8 @@
 # Dependencies
 node_modules/
 .pnpm-store/
+.pi/npm/node_modules/
+.pi/git/github.com/Jabbslad/pi-mempalace/node_modules/
 
 # Build output
 dist/
@@ -8,7 +10,7 @@ build/
 
 # Environment / local config
 .env
-.env.local
+.env.*
 *.log
 
 # OS / editor
@@ -18,3 +20,28 @@ Thumbs.db
 *.swo
 .vscode/
 .idea/
+
+# Sensitive files - do not commit secrets
+*.env
+*.env.*
+*.key
+*.pem
+*.secret
+*.token
+*.credentials
+*.secrets
+*.conf
+*.local
+*.secret.*
+*.api_key
+*.password
+!.env.example
+
+# System graph database - local only
+.pi/db/*.sqlite
+*.sqlite
+*.db
+
+# Sessions
+*.session
+sessions/
