@@ -52,4 +52,5 @@ Thumbs.db
 
 # Sessions
 *.session
-sessions/
+sessions/*.bak
+*.bak.*
