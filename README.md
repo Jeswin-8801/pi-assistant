@@ -106,6 +106,3 @@ Edit `.pi/settings.json` to change the default provider/model, enabled tools, co
 
 Sensitive files (`.env`, `*.key`, `*.pem`, `*.secret`, `*.token`, `*.sqlite`, session files) are excluded via `.gitignore`. The `secret-redactor` extension masks API keys, tokens, and passwords in tool outputs before they are saved to session history.
 
-## License
-
-ISC
