@@ -1,0 +1,11 @@
+{
+  "defaultProvider": "openrouter",
+  "defaultModel": "openrouter/free",
+  "tools": ["bash", "read"],
+  "enableSkillCommands": true,
+  "compaction": {
+    "enabled": true,
+    "reserveTokens": 2000,
+    "keepRecentTokens": 3000
+  }
+}

@@ -1,0 +1,1 @@
+Run one combined bash check for disk space (`df -h /`), memory (`free -h 2>/dev/null || vm_stat`), and top 5 CPU/RAM processes (`ps aux --sort=-%mem 2>/dev/null | head -n 6`). Report only anomalies or cleanup tips.

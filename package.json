@@ -1,0 +1,24 @@
+{
+  "name": "pi-assistant",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "assistant": "pi",
+    "check": "pi -p"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "^11.21.0",
+      "onFail": "download"
+    }
+  },
+  "type": "module",
+  "dependencies": {
+    "@earendil-works/pi-coding-agent": "^1.7.0"
+  }
+}
