@@ -1,29 +1,102 @@
-import { Message } from 'pi';
+/**
+ * secret-redactor
+ *
+ * Scans tool_result outputs (like journalctl, systemctl show, env dumps)
+ * and masks API_KEY=, TOKEN=, PASSWORD= strings before they are saved in
+ * session history.
+ */
+
+import type { Message } from "pi";
+
+interface SecretRedactorConfig {
+	enabled?: boolean;
+	patterns?: string[];
+}
 
 /**
- * Masks sensitive info (API_KEY=, TOKEN=, PASSWORD=) in content fields.
+ * Default sensitive patterns to redact
  */
-export function maskSensitiveInfo(content: string): string {
-  const patterns = [
-    /API_KEY\s*=\s*[=:]\s*['"]?([^'"]+)['"]?/g,
-    /TOKEN\s*=\s*[=:]\s*['"]?([^'"]+)['"]?/g,
-    /PASSWORD\s*=\s*[=:]\s*['"]?([^'"]+)['"]?/g,
-    /key\s*:\s*[=:]\s*['"]?([^'"]+)['"]?/gi,
-    /token\s*:\s*[=:]\s*['"]?([^'"]+)['"]?/gi,
-    /password\s*:\s*[=:]\s*['"]?([^'"]+)['"]?/gi,
-  ];
+const DEFAULT_PATTERNS = [
+	/API_KEY\s*=\s*['"]?([^'"]+)['"]?/g,
+	/TOKEN\s*=\s*['"]?([^'"]+)['"]?/g,
+	/PASSWORD\s*=\s*['"]?([^'"]+)['"]?/g,
+	/key\s*:\s*['"]?([^'"]+)['"]?/gi,
+	/token\s*:\s*['"]?([^'"]+)['"]?/gi,
+	/password\s*:\s*['"]?([^'"]+)['"]?/gi,
+];
 
-  let result = content;
-  for (const regex of patterns) {
-    result = result.replace(regex, '[REDACTED]');
-  }
-  return result;
+/**
+ * Redacts sensitive values in a string
+ */
+function redactSecrets(content: string, patterns: RegExp[]): string {
+	let result = content;
+	for (const regex of patterns) {
+		result = result.replace(regex, "[REDACTED]");
+	}
+	return result;
 }
 
-// Hook into message processing to redact before saving
-export function processMessage(message: Message): Message {
-  if (message.content && typeof message.content === 'string') {
-    message.content = maskSensitiveInfo(message.content);
-  }
-  return message;
+/**
+ * Process a message and redact sensitive content
+ */
+function processMessage(message: Message, patterns: RegExp[]): Message {
+	if (!message.content) return message;
+
+	if (typeof message.content === "string") {
+		return {
+			...message,
+			content: redactSecrets(message.content, patterns),
+		};
+	}
+
+	// Handle array content (text + image blocks)
+	if (Array.isArray(message.content)) {
+		const processed = message.content.map((block: any) => {
+			if (block.type === "text" && typeof block.text === "string") {
+				return { ...block, text: redactSecrets(block.text, patterns) };
+			}
+			return block;
+		});
+		return { ...message, content: processed };
+	}
+
+	return message;
 }
+
+/**
+ * Pi extension factory function
+ */
+export default function secretRedactor(
+	pi: any,
+	config: SecretRedactorConfig = {},
+): void {
+	const { enabled = true, patterns = [] } = config;
+
+	if (!enabled) {
+		console.log("secret-redactor: disabled via config");
+		return;
+	}
+
+	const allPatterns = [...DEFAULT_PATTERNS, ...patterns.map((p) => new RegExp(p, "gi"))];
+
+	// Hook into session message processing to redact before saving
+	if (typeof pi.on === "function") {
+		pi.on("message_save", (event: any) => {
+			if (!event?.message) return;
+
+			// Only redact tool messages (tool outputs often contain env vars)
+			if (event.message.role === "tool") {
+				const redacted = processMessage(event.message, allPatterns);
+				return { message: redacted };
+			}
+
+			// Also check assistant messages for potential leaks
+			if (event.message.role === "assistant") {
+				const redacted = processMessage(event.message, allPatterns);
+				return { message: redacted };
+			}
+		});
+	}
+}
+
+export { redactSecrets, processMessage };
