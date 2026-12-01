@@ -8,6 +8,19 @@ node_modules/
 dist/
 build/
 
+# Pi local runtime state, auth, and session transcripts
+.pi/sessions/
+.pi/auth.json
+.pi/npm/
+.pi/git/
+
+# Local SQLite knowledge graphs & memory DBs (contain your PC's private topology)
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+
 # Environment / local config
 .env
 .env.*
@@ -36,11 +49,6 @@ Thumbs.db
 *.api_key
 *.password
 !.env.example
-
-# System graph database - local only
-.pi/db/*.sqlite
-*.sqlite
-*.db
 
 # Sessions
 *.session
